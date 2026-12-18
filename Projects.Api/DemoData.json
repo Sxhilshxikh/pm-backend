@@ -1,0 +1,231 @@
+{
+  "projects": [
+    {
+      "id": "PRJ-001",
+      "name": "Service Operations Portal",
+      "type": "Internal",
+      "team": "Internal Team",
+      "owner": "Maya Patel",
+      "status": "Active",
+      "date": "2027-01-15",
+      "health": "On track",
+      "scope": "Create a shared portal for internal service operations.",
+      "client": ""
+    },
+    {
+      "id": "PRJ-002",
+      "name": "Endpoint Rollout",
+      "type": "Client",
+      "team": "Geometry",
+      "owner": "Alex Morgan",
+      "status": "Active",
+      "date": "2027-01-08",
+      "health": "At risk",
+      "scope": "Complete a phased rollout across the client’s managed devices.",
+      "client": "Redwood Services"
+    },
+    {
+      "id": "PRJ-003",
+      "name": "Office Network Upgrade",
+      "type": "Client",
+      "team": "Ravid IT",
+      "owner": "Arjun Rao",
+      "status": "Pending approval",
+      "date": "2027-01-29",
+      "health": "On track",
+      "scope": "Refresh network equipment and validate connectivity.",
+      "client": "Harbor Systems"
+    },
+    {
+      "id": "PRJ-004",
+      "name": "Reporting Workspace",
+      "type": "Internal",
+      "team": "Internal Team",
+      "owner": "Nina Shah",
+      "status": "Draft",
+      "date": "2027-02-05",
+      "health": "On track",
+      "scope": "Create a central view for recurring operations reports.",
+      "client": ""
+    },
+    {
+      "id": "PRJ-005",
+      "name": "Workstation Setup",
+      "type": "Client",
+      "team": "Ravid IT",
+      "owner": "Arjun Rao",
+      "status": "Closed",
+      "date": "2026-12-15",
+      "health": "On track",
+      "scope": "Prepare and hand over the agreed workstations.",
+      "client": "Harbor Systems"
+    }
+  ],
+  "milestones": [
+    {
+      "id": "MS-001",
+      "name": "Pilot approved",
+      "projectId": "PRJ-002",
+      "owner": "Alex Morgan",
+      "date": "2027-01-04",
+      "status": "At risk",
+      "notes": "Pilot device access is pending."
+    },
+    {
+      "id": "MS-002",
+      "name": "First release ready",
+      "projectId": "PRJ-001",
+      "owner": "Maya Patel",
+      "date": "2027-01-12",
+      "status": "In progress",
+      "notes": ""
+    }
+  ],
+  "resources": [
+    {
+      "id": "RES-001",
+      "name": "Maya Patel",
+      "projectId": "PRJ-001",
+      "role": "Developer",
+      "date": "2027-01-04",
+      "planned": 28,
+      "capacity": 40,
+      "notes": ""
+    },
+    {
+      "id": "RES-002",
+      "name": "Alex Morgan",
+      "projectId": "PRJ-002",
+      "role": "Technician",
+      "date": "2027-01-04",
+      "planned": 42,
+      "capacity": 40,
+      "notes": ""
+    }
+  ],
+  "tasks": [
+    {
+      "id": "TASK-001",
+      "name": "Confirm pilot device access",
+      "projectId": "PRJ-002",
+      "owner": "Alex Morgan",
+      "date": "2027-01-04",
+      "priority": "High",
+      "status": "Blocked",
+      "notes": "Waiting for client access approval."
+    },
+    {
+      "id": "TASK-002",
+      "name": "Review the portal layout",
+      "projectId": "PRJ-001",
+      "owner": "Maya Patel",
+      "date": "2027-01-07",
+      "priority": "Normal",
+      "status": "In review",
+      "notes": "Review the layout against the requirements."
+    },
+    {
+      "id": "TASK-003",
+      "name": "Run rollout pilot",
+      "projectId": "PRJ-002",
+      "owner": "Alex Morgan",
+      "date": "2027-01-06",
+      "priority": "Normal",
+      "status": "To do",
+      "dependency": "TASK-001",
+      "notes": ""
+    },
+    {
+      "id": "TASK-004",
+      "name": "Confirm workstation handover",
+      "projectId": "PRJ-005",
+      "owner": "Arjun Rao",
+      "date": "2026-12-15",
+      "priority": "Normal",
+      "status": "Done",
+      "notes": ""
+    }
+  ],
+  "time": [
+    {
+      "id": "TIME-001",
+      "name": "Prepare pilot plan",
+      "projectId": "PRJ-002",
+      "owner": "Alex Morgan",
+      "date": "2026-12-16",
+      "hours": 6,
+      "billable": "Yes",
+      "status": "Approved",
+      "notes": ""
+    },
+    {
+      "id": "TIME-002",
+      "name": "Portal layout review",
+      "projectId": "PRJ-001",
+      "owner": "Maya Patel",
+      "date": "2026-12-17",
+      "hours": 4,
+      "billable": "No",
+      "status": "Submitted",
+      "notes": ""
+    },
+    {
+      "id": "TIME-003",
+      "name": "Workstation setup",
+      "projectId": "PRJ-005",
+      "owner": "Arjun Rao",
+      "date": "2026-12-14",
+      "hours": 12,
+      "billable": "Yes",
+      "status": "Approved",
+      "notes": ""
+    }
+  ],
+  "costs": [
+    {
+      "id": "COST-001",
+      "name": "Pilot equipment",
+      "projectId": "PRJ-002",
+      "category": "Equipment",
+      "date": "2026-12-16",
+      "amount": 320,
+      "status": "Allocated",
+      "notes": ""
+    },
+    {
+      "id": "COST-002",
+      "name": "Setup supplies",
+      "projectId": "PRJ-005",
+      "category": "Equipment",
+      "date": "2026-12-14",
+      "amount": 220,
+      "status": "Incurred",
+      "notes": ""
+    }
+  ],
+  "billing": [
+    {
+      "id": "BILL-001",
+      "name": "Workstation setup effort",
+      "projectId": "PRJ-005",
+      "timeId": "TIME-003",
+      "date": "2026-12-15",
+      "hours": 12,
+      "rate": 80,
+      "amount": 960,
+      "status": "Invoiced",
+      "notes": ""
+    }
+  ],
+  "close": [
+    {
+      "id": "CLOSE-001",
+      "name": "Workstation handover",
+      "projectId": "PRJ-005",
+      "owner": "Arjun Rao",
+      "date": "2026-12-15",
+      "status": "Closed",
+      "notes": "Acceptance confirmed and equipment handed over."
+    }
+  ]
+}
