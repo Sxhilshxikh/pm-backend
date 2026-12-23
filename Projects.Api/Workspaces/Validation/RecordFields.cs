@@ -48,11 +48,11 @@ internal static partial class WorkflowRules
         return choice;
     }
 
-    private static string Date(JsonObject row)
+    private static string Date(JsonObject row, string key = "date", string label = "Date", bool required = true)
     {
-        var date = Text(row, "date", "Date", 10);
-        if (!DateOnly.TryParseExact(date, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out _))
-            throw Invalid("Enter a valid date in YYYY-MM-DD format.");
+        var date = Text(row, key, label, 10, required);
+        if (date.Length > 0 && !DateOnly.TryParseExact(date, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out _))
+            throw Invalid($"{label} must be a valid date.");
         return date;
     }
 

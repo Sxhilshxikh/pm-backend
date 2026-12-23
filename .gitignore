@@ -5,3 +5,8 @@ App_Data/
 *.user
 *.suo
 *.local
+
+Projects.Api/appsettings.Development.json
+Projects.Api/appsettings.*.local.json
+.env
+.env.*

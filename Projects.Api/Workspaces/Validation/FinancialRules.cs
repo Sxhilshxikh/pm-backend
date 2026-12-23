@@ -43,11 +43,12 @@ internal static partial class WorkflowRules
 
         if (prior == "Submitted" && status is ("Approved" or "Returned"))
         {
-            if (!CanReview(actor))
-                throw Forbidden("Only a project lead or administrator can review submitted time.");
+            if (!WorkspaceAccess.CanApprove(actor.Role, "time"))
+                throw Forbidden("Only a project lead, project manager, or administrator can review submitted time.");
             var ownerId = String(previous, "ownerUserId");
             var owner = String(previous, "owner");
-            if (actor != ProjectUser.Local && (ownerId == actor.Id || String(previous, "createdByUserId") == actor.Id ||
+            if (!(actor.Id == ProjectUser.Local.Id && actor.Role == WorkspaceAccess.Administrator) &&
+                (ownerId == actor.Id || String(previous, "createdByUserId") == actor.Id ||
                 (ownerId.Length == 0 &&
                  (owner.Equals(actor.Email, StringComparison.OrdinalIgnoreCase) ||
                   owner.Equals(actor.Name, StringComparison.OrdinalIgnoreCase)))))
@@ -120,8 +121,8 @@ internal static partial class WorkflowRules
             return;
         }
 
-        if (!CanReview(actor))
-            throw Forbidden("Only a project lead or administrator can close a project.");
+        if (!WorkspaceAccess.CanApprove(actor.Role, "close"))
+            throw Forbidden("Only a project lead, project manager, or administrator can close a project.");
         if (String(row, "notes").Length == 0)
             throw Invalid("Record what was accepted and who will take over.");
         if (Records(workspace, "tasks").Any(item => String(item, "projectId") == projectId && String(item, "status") != "Done") ||
@@ -145,7 +146,5 @@ internal static partial class WorkflowRules
         row["owner"] = actor.Name;
         row["ownerUserId"] = actor.Id;
     }
-
-    private static bool CanReview(ProjectUser actor) => actor.Role is "Administrator" or "ProjectLead";
 
 }

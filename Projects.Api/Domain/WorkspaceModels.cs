@@ -18,14 +18,20 @@ public sealed class ApiFault(int statusCode, string message) : Exception(message
 internal static class WorkspaceAccess
 {
     public const string Administrator = "Administrator";
+    public const string ProjectManager = "ProjectManager";
     public const string ProjectLead = "ProjectLead";
     public const string Member = "Member";
     public const string Finance = "Finance";
+    public static readonly string[] Roles = [Administrator, ProjectManager, ProjectLead, Member, Finance];
+
+    public static bool CanAssignRole(string? role) => role is Administrator or ProjectManager or ProjectLead or Member or Finance;
 
     public static readonly string[] Modules =
         ["projects", "milestones", "resources", "tasks", "time", "costs", "billing", "close"];
 
-    public static readonly string[] Teams = ["Internal Team", "Geometry", "Ravid IT"];
+    public const string AmnikonTeam = "Amnikon";
+    internal const string PreviousAmnikonTeam = "Internal Team";
+    public static readonly string[] Teams = [AmnikonTeam, "Geometry", "Ravid IT"];
 
     public static readonly IReadOnlyDictionary<string, string> Prefixes = new Dictionary<string, string>
     {
@@ -46,9 +52,22 @@ internal static class WorkspaceAccess
     public static bool CanWrite(ProjectUser user, string module) => user.Role switch
     {
         Administrator => Modules.Contains(module),
-        ProjectLead => Modules.Contains(module) && module != "billing",
+        ProjectManager or ProjectLead => Modules.Contains(module) && module != "billing",
         Member => module is "tasks" or "time",
         Finance => module is "costs" or "billing",
         _ => false
     };
+
+    public static bool CanApprove(string role, string module) => module switch
+    {
+        "projects" => role is Administrator or ProjectManager,
+        "tasks" or "time" or "close" => role is Administrator or ProjectManager or ProjectLead,
+        _ => false
+    };
+
+    public static void DemandAdministrator(ProjectUser actor)
+    {
+        if (actor.Role != Administrator)
+            throw new ApiFault(403, "Only an administrator can manage users.");
+    }
 }

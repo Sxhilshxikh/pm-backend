@@ -14,8 +14,7 @@ internal static partial class WorkflowRules
     {
         var row = new JsonObject
         {
-            ["name"] = Text(input, "name", "Name", 180),
-            ["date"] = Date(input)
+            ["name"] = Text(input, "name", "Name", 180)
         };
 
         if (module == "projects")
@@ -24,6 +23,7 @@ internal static partial class WorkflowRules
             return row;
         }
 
+        row["date"] = Date(input);
         var projectId = Text(input, "projectId", "Project", 100);
         var project = Find(workspace, "projects", projectId) ?? throw Conflict("Choose an existing project.");
         var priorProject = Find(workspace, "projects", String(previous, "projectId"));
@@ -38,6 +38,15 @@ internal static partial class WorkflowRules
             case "milestones":
                 Owner(input, row, "Owner");
                 row["status"] = Choice(input, "status", "Status", "Planned", "In progress", "At risk", "Complete");
+                var milestoneStart = Date(input, "startDate", "Start date",
+                    required: previous is null || input.ContainsKey("startDate") || String(previous, "startDate").Length > 0);
+                if (milestoneStart.Length > 0)
+                {
+                    if (string.CompareOrdinal(milestoneStart, String(row, "date")) > 0)
+                        throw Invalid("Due date must be on or after the start date.");
+                    row["startDate"] = milestoneStart;
+                    row["status"] = ScheduledMilestoneStatus(row, ScheduleToday());
+                }
                 break;
             case "resources":
                 row["role"] = Text(input, "role", "Role", 100);
@@ -69,6 +78,20 @@ internal static partial class WorkflowRules
         return row;
     }
 
+    internal static DateOnly ScheduleToday() =>
+        DateOnly.FromDateTime(DateTimeOffset.UtcNow.ToOffset(TimeSpan.FromMinutes(330)).DateTime);
+
+    internal static string ScheduledMilestoneStatus(JsonObject row, DateOnly today)
+    {
+        var status = String(row, "status");
+        if (status == "Complete") return status;
+        if (!DateOnly.TryParseExact(String(row, "startDate"), "yyyy-MM-dd", out var start) ||
+            !DateOnly.TryParseExact(String(row, "date"), "yyyy-MM-dd", out var due) || start > due)
+            return status;
+        if (today < start) return "Planned";
+        return today > due ? "At risk" : "In progress";
+    }
+
     private static void NormalizeProject(JsonObject input, JsonObject row, JsonObject? previous, ProjectUser actor)
     {
         var status = Choice(input, "status", "Status", "Draft", "Pending approval", "Active", "On hold");
@@ -87,8 +110,8 @@ internal static partial class WorkflowRules
             ("Active", "On hold") or ("On hold", "Active");
         if (!valid)
             throw Conflict("Submit the project for approval before activating it. Use Margin & close to close it.");
-        if (prior == "Pending approval" && status == "Active" && actor.Role != "Administrator")
-            throw Forbidden("An administrator must approve the project.");
+        if (prior == "Pending approval" && status == "Active" && !WorkspaceAccess.CanApprove(actor.Role, "projects"))
+            throw Forbidden("A project manager or administrator must approve the project.");
         if (prior is "Active" or "On hold" &&
             (String(previous, "type") != type || String(previous, "client") != client))
             throw Conflict("Keep the type and client of an approved project unchanged.");
@@ -97,8 +120,19 @@ internal static partial class WorkflowRules
         row["type"] = type;
         row["client"] = client;
         row["scope"] = scope;
-        row["team"] = Choice(input, "team", "Team", "Internal Team", "Geometry", "Ravid IT");
+        row["team"] = Choice(input, "team", "Team", WorkspaceAccess.Teams);
         row["health"] = Choice(input, "health", "Health", "On track", "At risk", "Off track");
+        var start = Date(input, "startDate", "Start date",
+            required: previous is null || input.ContainsKey("startDate"));
+        if (start.Length == 0) start = String(previous, "startDate");
+        var end = input.ContainsKey("estimatedEndDate") || previous is null
+            ? Date(input, "estimatedEndDate", "Estimated end date")
+            : Date(input, "date", "Estimated end date");
+        if (start.Length > 0 && string.CompareOrdinal(start, end) > 0)
+            throw Invalid("Estimated end date must be on or after the start date.");
+        if (start.Length > 0) row["startDate"] = start;
+        row["estimatedEndDate"] = end;
+        row["date"] = end;
         Owner(input, row, "Project lead");
     }
 
@@ -127,8 +161,9 @@ internal static partial class WorkflowRules
             ("Done", "To do" or "In progress");
         if (!valid)
             throw Conflict("Move the task through In progress and In review before marking it Done.");
-        if ((prior != status && status == "Done" || prior == "Done" && status != prior) && !CanReview(actor))
-            throw Forbidden("Only a project lead or administrator can accept or reopen a completed task.");
+        if ((prior != status && status == "Done" || prior == "Done" && status != prior) &&
+            !WorkspaceAccess.CanApprove(actor.Role, "tasks"))
+            throw Forbidden("Only a project lead, project manager, or administrator can accept or reopen a completed task.");
 
         if (previous is not null)
         {
